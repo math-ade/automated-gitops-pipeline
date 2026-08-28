@@ -1,0 +1,88 @@
+# ==============================================================================
+# 🏗️ PHASE 1: TERRAFORM BLUEPRINT CONFIGURATION (Infrastructure Mapping)
+# ==============================================================================
+# File Reference: main.tf
+# Purpose: Declaratively provisions foundational server layout allocations.
+# ==============================================================================
+infrastructure_blueprint:
+  terraform_provider: "hashicorp/local"
+  version_constraint: "~> 2.4.0"
+  resources:
+    local_file: "inventory.ini"
+    generated_content: |
+      [kitchenservers]
+      kitchen-node-01 ansible_host=127.0.0.1 ansible_connection=local
+      kitchen-node-02 ansible_host=127.0.0.1 ansible_connection=local
+
+---
+# ==============================================================================
+# 🛠️ PHASE 2: ANSIBLE RUNTIME AUTOMATION PLAYBOOK (Configuration Management)
+# ==============================================================================
+# File Reference: playbook.yml
+# Purpose: Enforces system idempotency checks across active host environments.
+# ==============================================================================
+- name: "🛠️ Interior Decoration Phase - Configure Our Kitchen Nodes"
+  hosts: kitchenservers
+  gather_facts: true
+  tasks:
+    - name: "📋 Task 1 - Verify Host System Execution Readiness"
+      ansible.builtin.debug:
+        msg: "Welcome to Adetunji Mathew's automated kitchen server setup!"
+
+    - name: "📦 Task 2 - Ensure Prerequisite Package Architecture is Present"
+      ansible.builtin.apt:
+        name: 
+          - curl
+          - unzip
+        state: present
+
+---
+# ==============================================================================
+# 📦 PHASE 3 & 4: DOCKER & KUBERNETES BLUEPRINTS (Packaging & Orchestration)
+# ==============================================================================
+# File References: Dockerfile & kubernetes-manifest.yaml
+# Purpose: Builds isolated image containers and provisions 3-replica load balancers.
+# ==============================================================================
+container_factory:
+  base_image: "nginx:alpine"
+  custom_injections:
+    target_path: "/usr/share/nginx/html/index.html"
+    injected_html: |
+      <h1>Welcome to Adetunji Mathew's Automated Application Core!</h1>
+      <p>This container was packaged via Docker and orchestrated flawlessly.</p>
+
+orchestration_manager:
+  deployment_spec:
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: kitchen-orchestration
+    spec:
+      replicas: 3
+      selector:
+        matchLabels:
+          app: chef-team
+      template:
+        metadata:
+          labels:
+            app: chef-team
+        spec:
+          containers:
+          - name: kitchen-worker
+            image: kitchen-app:v1
+            ports:
+            - containerPort: 80
+
+  service_spec:
+    apiVersion: v1
+    kind: Service
+    metadata:
+      name: kitchen-load-balancer
+    spec:
+      type: NodePort
+      ports:
+      - port: 80
+        targetPort: 80
+        nodePort: 32000
+      selector:
+        app: chef-team
